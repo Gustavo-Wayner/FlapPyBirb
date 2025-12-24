@@ -49,20 +49,25 @@ class Pipes:
     position: Vector2
     upper_pipe: Actor
     lower_pipe: Actor
+    passed: bool
 
     def __init__(self, position: Vector2):
         self.position = position
+        self.passed = False
 
-        offsetU = PIPE_OFFSET
-        offsetL = -PIPE_OFFSET
+        offsetU = -PIPE_OFFSET
+        offsetL = PIPE_OFFSET
 
         self.upper_pipe = Actor(Vector2(self.position.x, self.position.y + offsetU), update_image_scale(0.15, pygame.image.load("assets/pipe.png").convert_alpha()), PIPE_HITBOX_WIDTH, PIPE_HITBOX_HEIGHT, 0, 0)
-        self.lower_pipe = Actor(Vector2(self.position.x, self.position.y + offsetL), update_image_scale(0.15, pygame.image.load("assets/pipe.png").convert_alpha()), PIPE_HITBOX_WIDTH, PIPE_HITBOX_HEIGHT, 0, 0)
-
+        
+        pipe_img = pygame.image.load("assets/pipe.png").convert_alpha()
+        pipe_img_scaled = update_image_scale(0.15, pipe_img)
+        pipe_img_flipped = pygame.transform.flip(pipe_img_scaled, False, True)
+        self.lower_pipe = Actor(Vector2(self.position.x, self.position.y + offsetL), pipe_img_flipped, PIPE_HITBOX_WIDTH, PIPE_HITBOX_HEIGHT, 0, 0)
     
     def Update(self):
-        offsetU = PIPE_OFFSET
-        offsetL = -PIPE_OFFSET
+        offsetU = -PIPE_OFFSET
+        offsetL = PIPE_OFFSET
         self.upper_pipe.position = Vector2(self.position.x, self.position.y + offsetU)
         self.lower_pipe.position = Vector2(self.position.x, self.position.y + offsetL)
         self.upper_pipe.UpdateHb(PIPE_HITBOX_WIDTH, PIPE_HITBOX_HEIGHT, 0, 0)

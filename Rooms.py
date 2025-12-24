@@ -1,4 +1,5 @@
 import pygame
+import random
 from Objects import Actor
 from Objects import Pipes
 from Objects import Button
@@ -50,9 +51,11 @@ class Room1(Room):
     pipes: list
     gravity: pygame.Vector2
     resume: Button
+    score: int
 
     def setup(self):
         global Running
+        self.score = 0
         self.screen = pygame.display.set_mode((800, 600))
         self.clock = pygame.time.Clock()
         self.resume = Resume(pygame.Vector2(400, 300), 140, 60, "Resume", fontSize=38)
@@ -93,14 +96,20 @@ class Room1(Room):
                 for i in range(len(self.pipes) - 1, -1, -1):
                     self.pipes[i].position.x -= 3 
                     self.pipes[i].Update()
+
+                    if self.pipes[i].upper_pipe.hitbox.colliderect(self.birb.hitbox) or self.pipes[i].lower_pipe.hitbox.colliderect(self.birb.hitbox):
+                        state = State.GameOver
+                    if not self.pipes[i].passed and self.pipes[i].position.x < -35:
+                        self.score += 1
+                        self.pipes[i].passed = True
                     
                     if self.pipes[i].position.x < -120:
                         self.pipes.pop(i)
 
                 if self.run >= 100:
-                    self.pipes.append(Pipes(pygame.Vector2(800, 300)))
+                    self.pipes.append(Pipes(pygame.Vector2(800, random.randint(175, 425))))
                     self.run = 0
-                if self.birb.position.y > 600 or self.birb.position.y < 0: state = State.GameOver
+                if self.birb.position.y > 680 or self.birb.position.y < -80: state = State.GameOver
             case State.Paused:
                 for event in pygame.event.get():
                     if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -124,6 +133,12 @@ class Room1(Room):
 
         for i in range(len(self.pipes) - 1, -1, -1):
             self.pipes[i].Draw(self.screen)
+        
+        pygame.draw.rect(self.screen, pygame.Color(255, 255, 255, 255), pygame.Rect(0, 0, 40, 30), border_bottom_right_radius=5)
+        font = pygame.font.SysFont(None, int(30))
+        text_surface = font.render(str(self.score), True, pygame.Color(200, 0, 0, 255))
+        text_rect = text_surface.get_rect(center=(20, 15))
+        self.screen.blit(text_surface, text_rect)
 
         if state == State.Paused: self.resume.Activate(self.screen)
         pygame.display.flip()
