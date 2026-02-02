@@ -92,6 +92,8 @@ class Button:
     radius: float
     color: pygame.Color
     text_color: pygame.Color
+    display_width: float
+    display_height: float
 
     def __init__(self, position: Vector2, width: float, height: float, text: str, color: pygame.Color = pygame.Color(255, 255, 255, 255), fontSize: float = 11, text_color: pygame.Color = pygame.Color(0, 0, 0, 255), border: float = 0, radius: float = -1):
         self.position = position
@@ -103,14 +105,22 @@ class Button:
         self.radius = radius
         self.text_color = text_color
         self.color = color
+        self.display_height = height
+        self.display_width = width
 
     def OnClick(self):
         pass
 
+    def OnHover(self):
+        pass
+
+    def ReSet(self):
+        pass 
+
     def Activate(self, screen: pygame.Surface, AntiAl: bool = True):
         pygame.draw.rect(screen,
                         self.color, 
-                        pygame.Rect(self.position.x - (self.width * 0.5), self.position.y - (self.height * 0.5), self.width, self.height),
+                        pygame.Rect(self.position.x - (self.display_width * 0.5), self.position.y - (self.display_height * 0.5), self.display_width, self.display_height),
                         self.border,
                         self.radius)
         font = pygame.font.SysFont(None, int(self.fontSize))

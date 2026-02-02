@@ -17,6 +17,15 @@ class Resume(Button):
         global state
         state = State.Unpaused
 
+    def OnHover(self):
+        self.display_height = self.height + 20
+        self.display_width = self.width + 20
+
+    def ReSet(self):
+        self.display_height = self.height
+        self.display_width = self.width
+        
+
 class Room:
     def __init__(self):
         pass
@@ -111,9 +120,9 @@ class Room1(Room):
                     self.run = 0
                 if self.birb.position.y > 680 or self.birb.position.y < -80: state = State.GameOver
             case State.Paused:
+                mouse_x, mouse_y = pygame.mouse.get_pos()   
                 for event in pygame.event.get():
                     if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                        mouse_x, mouse_y = pygame.mouse.get_pos()
                         if (self.resume.position.x - (self.resume.width * 0.5)) <= mouse_x <= (self.resume.position.x + (self.resume.width * 0.5)) and (self.resume.position.y - (self.resume.height * 0.5)) <= mouse_y <= (self.resume.position.y + (self.resume.height * 0.5)):
                             self.resume.OnClick()
                     if event.type == pygame.QUIT: 
@@ -125,6 +134,15 @@ class Room1(Room):
                             match state:
                                 case State.Paused: state = State.Unpaused
                                 case State.Unpaused: state = State.Paused
+                mouse_x, mouse_y = pygame.mouse.get_pos()
+                if (self.resume.position.x - (self.resume.width * 0.5)) <= mouse_x <= (self.resume.position.x + (self.resume.width * 0.5)) and (self.resume.position.y - (self.resume.height * 0.5)) <= mouse_y <= (self.resume.position.y + (self.resume.height * 0.5)):
+                    self.resume.OnHover()
+                else:
+                    self.resume.ReSet()
+                self.resume.Activate(self.screen)
+                print(f"width {self.resume.width}, display {self.resume.display_width}")
+                print(f"height {self.resume.height}, display {self.resume.display_height}")
+
             case State.GameOver:
                 state = State.Unpaused
                 room_manager.current.setup()
